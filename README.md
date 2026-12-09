@@ -17,7 +17,7 @@ O README apresenta EVA IA como projeto do Ecossistema Aurora voltado à soberani
 
 ## Arquitetura e tecnologias
 
-Não documentada e não demonstrada por implementação. A árvore tem agents/, api/, core/ e hardware_integration/, mas cada uma contém somente placeholder.py com comentários, sem módulos funcionais; não há workflows públicos na árvore recursiva examinada.
+O fluxo executável atual é `upload_model_card.py`: valida variáveis de ambiente, cria ou confirma um repositório privado no Hugging Face Hub e publica um Model Card. Os diretórios agents/, api/, core/ e hardware_integration/ continuam como placeholders. O repositório agora possui CI para instalação, compilação e testes.
 
 ```mermaid
 flowchart LR
@@ -28,21 +28,24 @@ flowchart LR
 ```
 
 - Python (linguagem detectada pelo GitHub; arquivos .py na árvore).
-- requirements.txt declara tensorflow, pytorch, fastapi e web3.py, sem versões fixadas; a presença dessas dependências não comprova integração ou uso funcional.
-- hf_setup.py importa huggingface_hub; esse pacote não aparece em requirements.txt. O script declara uso da API Python do Hugging Face para criar repositório de modelo privado e enviar arquivo.
+- Dependências de runtime efetivamente usadas: `huggingface_hub` e `python-dotenv`.
+- `upload_model_card.py` usa `HfApi` para criar/validar repositório privado e publicar `README.md` como Model Card.
+- TensorFlow, PyTorch, FastAPI e Web3 foram removidos do manifesto porque não são usados pelo fluxo executável atual; isso não representa uma implementação de modelo ou blockchain.
 
 ## Início rápido
 
 Os comandos abaixo refletem instruções, manifestos ou pontos de entrada presentes no repositório. Dependências externas, segredos e serviços estão indicados quando aplicável; a presença de um comando não equivale a uma execução validada.
 
-1. O README não documenta instalação ou execução. O único comando de execução diretamente inferível do script é `python hf_setup.py`; o bloco principal apenas imprime instruções e não chama setup_hf_repo nem inicia modelo ou serviço.
-2. Ao executar esse script, o texto impresso recomenda `pip install huggingface_hub` e configurar token e ID do repositório no código. huggingface_hub não consta em requirements.txt.
-3. requirements.txt lista quatro dependências, mas o repositório não fornece procedimento de instalação, versões, configuração ou comando de inicialização funcional; não há quickstart comprovado para o produto anunciado.
+1. Crie e ative um ambiente virtual: `python -m venv .venv` e `source .venv/bin/activate` (no Windows, use `.venv\\Scripts\\activate`).
+2. Instale as dependências: `python -m pip install -r requirements.txt`.
+3. Copie `.env.example` para `.env` e configure `HUGGINGFACE_TOKEN` e `HF_REPO_ID`. O arquivo `.env` está no `.gitignore` e nunca deve ser versionado.
+4. Execute os testes: `python -m pip install pytest` e `python -m pytest -q`.
+5. Publique o Model Card: `python upload_model_card.py --repo-id namespace/nome-do-modelo`. O repositório criado pelo utilitário é privado; a execução exige credencial válida com permissão de escrita.
 
 
 ## Exemplo de uso
 
-Interface concreta disponível em hf_setup.py: após instalar huggingface_hub e obter token de escrita do Hugging Face, um chamador pode usar `from hf_setup import setup_hf_repo; setup_hf_repo(repo_id="conta/EVA-IA", token="TOKEN_DE_ESCRITA")`. O código tenta criar um repositório de modelo privado e enviar HUGGINGFACE_README.md como README.md. É exemplo baseado na função definida, não uma execução verificada; o script principal não a invoca.
+A interface executável é `upload_model_card.py`. O comando recebe `--repo-id` ou usa `HF_REPO_ID`; a credencial vem de `HUGGINGFACE_TOKEN`. O utilitário cria o repositório como privado, confirma essa condição antes do upload e envia somente o Model Card. Os testes usam uma API simulada e não fazem publicação real.
 
 ## Estado e limitações
 
@@ -50,8 +53,9 @@ Interface concreta disponível em hf_setup.py: após instalar huggingface_hub e 
 
 - As alegações do README sobre processamento local, operação offline, segurança cibernética e proteção de dados não são comprovadas pelo código visível.
 - O Model Card anuncia capacidades multimodais, armazenamento em cristal 5D, sensores olfativos e blockchain DREX/TON, mas nenhum componente correspondente aparece implementado na árvore examinada.
-- A função de setup depende de huggingface_hub ausente do manifesto e requer credencial de escrita; não guardar token em código ou compartilhá-lo.
-- A listagem de TensorFlow, PyTorch, FastAPI e web3.py no manifesto, por si só, não comprova modelo, API ou integração blockchain funcionando.
+- O repositório ainda não contém modelo de IA treinado, API de inferência ou integração blockchain funcional.
+- A publicação real exige `HUGGINGFACE_TOKEN` como segredo local/CI e um ID de repositório válido. Nunca inclua tokens em código, issues, logs ou commits.
+- Os testes automatizados validam o Model Card, as configurações e o fluxo de publicação com API simulada; não comprovam uma publicação remota.
 
 ## Contribuição
 
